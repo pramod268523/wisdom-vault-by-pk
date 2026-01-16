@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-content">
+        <div class="logo">⚙️</div>
+        <div class="title">
+            <h1>Admin Panel</h1>
+            <span>Add Quotes</span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <form method="POST" class="admin-form">
+        <textarea name="quote" placeholder="Enter quote..." required></textarea>
+
+        <select name="language" required>
+            <option value="en">English</option>
+            <option value="kn">Kannada</option>
+        </select>
+
+        <button type="submit">Add Quote</button>
+    </form>
+
+    <a href="/">← Back to Website</a>
+</div>
+
+</body>
+</html>

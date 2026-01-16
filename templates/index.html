@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Wisdom Vault by PK</title>
+    <link rel="icon" type="image/png" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-content">
+        <div class="logo">📚</div>
+
+        <div class="title">
+            <h1>
+                Wisdom Vault
+                <span class="by">by</span>
+                <span class="pk">PK</span>
+            </h1>
+            <span class="subtitle">Timeless wisdom from great minds</span>
+        </div>
+    </div>
+</header>
+
+
+<div class="tabs">
+    <a href="/?lang=en" class="tab {% if lang == 'en' %}active{% endif %}">
+        English
+    </a>
+    <a href="/?lang=kn" class="tab {% if lang == 'kn' %}active{% endif %}">
+        ಕನ್ನಡ
+    </a>
+</div>
+
+<main class="container quote-grid">
+    {% for quote in quotes %}
+        <div class="quote-card">
+            {{ quote }}
+        </div>
+    {% endfor %}
+</main>
+
+
+<div class="pagination">
+    {% if page > 1 %}
+        <a href="/?lang={{ lang }}&page={{ page - 1 }}">⬅ Previous</a>
+    {% endif %}
+
+    <span>Page {{ page }} of {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="/?lang={{ lang }}&page={{ page + 1 }}">Next ➡</a>
+    {% endif %}
+</div>
+
+
+<footer>
+    © 2026 Famous Quotes
+</footer>
+
+</body>
+</html>
