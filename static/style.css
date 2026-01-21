@@ -60,6 +60,23 @@ body {
     font-size: 13px;
     color: #6b7280;
 }
+/* BRAND TITLE */
+.brand {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #111827;
+    display: flex;
+    align-items: center;
+}
+
+/* HIGHLIGHT P & K */
+.brand .highlight {
+    color: #3b82f6;
+    font-weight: 700;
+    margin: 0 1px;
+}
 
 
 
