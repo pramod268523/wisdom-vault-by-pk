@@ -47,13 +47,14 @@ PROFILE = {
             "name": "PerspeKT",
             "description": "A multilingual quotes and insights platform",
             "tech": ["Python", "Flask", "SQLite"],
-            "link": "https://yourdomain.com"
+            "link": "https://perspekt.work/"
         }
     ],
 
     "contact": {
         "email": "kempegowdapramod@gmail.com",
         "linkedin": "https://www.linkedin.com/in/pramodkgowda/",
-        "github": "https://github.com/pramod268523"
+        "github": "https://github.com/pramod268523",
+        "instagram": "https://www.instagram.com/pramodkgowda/"
     }
 }

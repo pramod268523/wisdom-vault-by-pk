@@ -12,6 +12,10 @@
     margin: auto;
 }
 
+.textalign {
+    /* margin-bottom: 20px; */
+    text-align: justify;
+}
 /* LEFT PANEL */
 .left-panel {
     /* width: 40%;
@@ -116,21 +120,47 @@
 
 /* RIGHT PANEL */
 .right-panel {
-    /* width: 60%;
-    padding: 60px;
+    width: 60%;
+    /*padding: 60px;
     overflow-y: auto;
     scroll-behavior: smooth; */
-    width: 60%;
-    padding: 80px 40px;
+    background: #f9fafb; /* very light gray */
+    padding: 40px 48px;
 }
 
 .content-section {
-    margin-bottom: 60px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 10px 20px;
+    margin-bottom: 36px;
+    /* border: 1px solid #e5e7eb; */
+    position: relative;
 }
 
 .content-section h3 {
-    font-size: 26px;
-    margin-bottom: 15px;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #111827;
+}
+.content-section::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    left: 0;
+    width: 4px;
+    height: 42px;
+    background: #2563eb;
+    border-radius: 0 4px 4px 0;
+}
+
+#about {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+}
+
+#about::before {
+    background: #2563eb;
 }
 
 /* CARDS */

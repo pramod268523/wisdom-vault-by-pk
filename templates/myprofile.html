@@ -33,7 +33,7 @@
         <div class="social-icons">
             <a href="{{ profile.contact.github }}" target="_blank"><i class="fab fa-github"></i></a>
             <a href="{{ profile.contact.linkedin }}" target="_blank"><i class="fab fa-linkedin"></i></a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="{{ profile.contact.instagram }}" target="_blank"><i class="fab fa-instagram"></i></a>
         </div>
     </aside>
 
@@ -43,24 +43,24 @@
         <section id="about" class="content-section reveal" data-section="about">
             <h3>About Me</h3>
             <!-- <p>{{ profile.summary }}</p> -->
-             <p class="abtmeparagraph">
+             <p class="textalign">
                 I'm a Technology leader with 10+ years of experience delivering enterprise-scale CRM and data platforms, 
                 specializing in <b>Salesforce, AI-driven insights, and cloud-native architectures</b>. Proven in building 
                 Sales Copilot–style GenAI experiences, leveraging LLMs to extract intelligence from emails and interactions, 
                 embedding insights directly into CRM workflows. 
             </p>
-            <p class="abtmeparagraph"> Brings deep expertise across <b>Salesforce, AWS, and Snowflake</b>, with a strong track record of leading global teams, 
+            <p class="textalign"> Brings deep expertise across <b>Salesforce, AWS, and Snowflake</b>, with a strong track record of leading global teams, 
                 modernizing legacy platforms, and enabling data-driven decision-making for senior leadership and executives.
              </p>
-             <p class="abtmeparagraph">
+             <p class="textalign">
                 Currently, I'm technology Vice President at <b>Goldman Sachs</b>, Where I work in Investment Banking
                 for building the next-gen CRM and Data platforms using Salesforce and AI technologies.
              </p>
-             <p class="abtmeparagraph">
+             <p class="textalign">
                 Previously, I have worked at <b>Deloitte</b> as a Senior Consultant, where I led multiple Salesforce
                 implementations and projects for life science companies.
              </p>
-             <p class="abtmeparagraph">
+             <p class="textalign">
                 Outside of work, I enjoy <b>traveling, photography, go on hikes, running and exploring new technologies</b>. 
                 I love spending time with my wife and 1 year old son.
              </p>
@@ -84,7 +84,7 @@
                 <div class="card">
                     <strong>{{ exp.role }}</strong> – {{ exp.company }}
                     <div class="muted">{{ exp.period }}</div>
-                    <ul>
+                    <ul class="textalign">
                         {% for item in exp.details %}
                             <li>{{ item }}</li>
                         {% endfor %}
