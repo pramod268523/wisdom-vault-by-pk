@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>PerspeKT | My Profile</title>
+    <link rel="icon" type="image/png" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="profile-body">
+<!-- <div id="scroll-progress-container">
+    <div id="scroll-progress-bar"></div>
+</div> -->
+<div class="profile-container">
+
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+        <h1 class="name">
+            <span class="highlight">Pramod Kempegowda</span>
+        </h1>
+
+        <h2 class="subtitle">Software Engineer - Salesforce Architect</h2>
+
+        <nav class="side-nav">
+            <span class="nav-dot" id="navDot"></span>
+
+            <a href="#about" class="nav-link" data-target="about">About</a>
+            <a href="#skills" class="nav-link" data-target="skills">Skills</a>
+            <a href="#experience" class="nav-link" data-target="experience">Experience</a>
+            <a href="#projects" class="nav-link" data-target="projects">Projects</a>
+        </nav>
+
+        <div class="social-icons">
+            <a href="{{ profile.contact.github }}" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="{{ profile.contact.linkedin }}" target="_blank"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <main class="right-panel" id="scrollContainer">
+
+        <section id="about" class="content-section reveal" data-section="about">
+            <h3>About Me</h3>
+            <!-- <p>{{ profile.summary }}</p> -->
+             <p class="abtmeparagraph">
+                I'm a Technology leader with 10+ years of experience delivering enterprise-scale CRM and data platforms, 
+                specializing in <b>Salesforce, AI-driven insights, and cloud-native architectures</b>. Proven in building 
+                Sales Copilot–style GenAI experiences, leveraging LLMs to extract intelligence from emails and interactions, 
+                embedding insights directly into CRM workflows. 
+            </p>
+            <p class="abtmeparagraph"> Brings deep expertise across <b>Salesforce, AWS, and Snowflake</b>, with a strong track record of leading global teams, 
+                modernizing legacy platforms, and enabling data-driven decision-making for senior leadership and executives.
+             </p>
+             <p class="abtmeparagraph">
+                Currently, I'm technology Vice President at <b>Goldman Sachs</b>, Where I work in Investment Banking
+                for building the next-gen CRM and Data platforms using Salesforce and AI technologies.
+             </p>
+             <p class="abtmeparagraph">
+                Previously, I have worked at <b>Deloitte</b> as a Senior Consultant, where I led multiple Salesforce
+                implementations and projects for life science companies.
+             </p>
+             <p class="abtmeparagraph">
+                Outside of work, I enjoy <b>traveling, photography, go on hikes, running and exploring new technologies</b>. 
+                I love spending time with my wife and 1 year old son.
+             </p>
+        </section>
+
+        <section id="skills" class="content-section reveal" data-section="skills">
+            <h3>Skills</h3>
+            {% for category, items in profile.skills.items() %}
+                <h4>{{ category }}</h4>
+                <div class="chip-group">
+                    {% for skill in items %}
+                        <span class="chip">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <section id="experience" class="content-section reveal" data-section="experience">
+            <h3>Experience</h3>
+            {% for exp in profile.experience %}
+                <div class="card">
+                    <strong>{{ exp.role }}</strong> – {{ exp.company }}
+                    <div class="muted">{{ exp.period }}</div>
+                    <ul>
+                        {% for item in exp.details %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </section>
+
+        <section id="projects" class="content-section reveal" data-section="projects">
+            <h3>Projects</h3>
+            {% for project in profile.projects %}
+                <div class="card">
+                    <strong>{{ project.name }}</strong>
+                    <p>{{ project.description }}</p>
+                    <div class="chip-group">
+                        {% for tech in project.tech %}
+                            <span class="chip">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </section>
+
+    </main>
+</div>
+
+<script>
+const sections = document.querySelectorAll(".content-section");
+const navLinks = document.querySelectorAll(".nav-link");
+const scrollContainer = document.getElementById("scrollContainer");
+const navDot = document.getElementById("navDot");
+
+
+/* SCROLL SPY */
+const updateActiveNav = () => {
+    let current = "about";
+    const scrollPos = window.scrollY;
+
+    sections.forEach(section => {
+        if (scrollPos >= section.offsetTop - 160) {
+            current = section.id;
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove("active");
+
+        if (link.dataset.target === current) {
+            link.classList.add("active");
+
+            const linkOffset = link.offsetTop;
+            navDot.style.transform = `translateY(${linkOffset}px)`;
+        }
+    });
+};
+
+/* SCROLL EVENTS */
+window.addEventListener("scroll", updateActiveNav);
+window.addEventListener("load", updateActiveNav);
+/*scrollContainer.addEventListener("scroll", () => { 
+    let current = "";
+
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollContainer.scrollTop >= sectionTop) {
+            current = section.getAttribute("id");
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove("active");
+        if (link.getAttribute("href") === `#${current}`) {
+            link.classList.add("active");
+        }
+    });
+});*/
+
+/* SCROLL ANIMATION */
+const revealElements = document.querySelectorAll(".reveal");
+
+const revealOnScroll = () => {
+    revealElements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 120) {
+            el.classList.add("show");
+        }
+    });
+};
+
+window.addEventListener("scroll", revealOnScroll);
+revealOnScroll();
+
+</script>
+
+</body>
+</html>

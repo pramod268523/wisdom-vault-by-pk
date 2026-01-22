@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 import math
+from profile_data import PROFILE
+
 
 app = Flask(__name__)
 DATABASE = "database.db"
@@ -23,7 +25,7 @@ def init_db():
 init_db()
 
 # -------- PUBLIC SITE --------
-@app.route("/")
+@app.route("/wisdomvault")
 def home():
     lang = request.args.get("lang", "en")
     page = int(request.args.get("page", 1))
@@ -68,6 +70,10 @@ def admin():
         return redirect(url_for("admin"))
 
     return render_template("admin.html")
+
+@app.route("/")
+def myprofile():
+    return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)

@@ -7,12 +7,26 @@ body {
 
 /* HEADER */
 .site-header {
+    /* position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(6px); */
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 10px 0;
     position: sticky;
     top: 0;
     z-index: 100;
-    backdrop-filter: blur(6px);
 }
 
+.header-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 
 .header-content {
     max-width: 900px;
@@ -22,9 +36,15 @@ body {
     align-items: center;
     gap: 14px;
 }
-
+.branding {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
 .logo {
-    font-size: 30px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
 }
 
 /* TITLE */
@@ -200,4 +220,27 @@ footer {
 
 .admin-form button:hover {
     background: #2563eb;
+}
+
+.logo-p {
+    color: #111827;
+}
+
+.pk {
+    color: #3b82f6;
+}
+
+.logo-k {
+    color: #111827;
+}
+
+.nav-links a {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #374151;
+    font-weight: 500;
+}
+
+.nav-links a:hover {
+    color: #3b82f6;
 }
