@@ -18,12 +18,14 @@ def get_db():
 
 def init_db():
     with get_db() as conn:
+        # conn.execute("DROP TABLE quotes")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS quotes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 text TEXT NOT NULL,
-                author TEXT NOT NULL,
-                language TEXT NOT NULL
+                author TEXT NOT NULL DEFAULT 'Unknown',
+                language TEXT NOT NULL,
+                is_favorite INTEGER DEFAULT 0
             )
         """)
 
@@ -42,8 +44,8 @@ def migrate_author_default():
                 )
             """)
             conn.execute("""
-                INSERT INTO quotes_new (id, text, author, language, is_favorite)
-                SELECT id, text,  COALESCE(author, 'Unknown'), language, is_favorite FROM quotes 
+                INSERT INTO quotes_new (id, text, author, language)
+                SELECT id, text,  COALESCE(author, 'Unknown'), language FROM quotes 
             """)
             conn.execute("DROP TABLE quotes")
             conn.execute("ALTER TABLE quotes_new RENAME TO quotes")
