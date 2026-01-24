@@ -53,7 +53,7 @@ def migrate_author_default():
         except Exception:
             pass  # Table already has 'author' column
 
-migrate_author_default()
+# migrate_author_default()
 # -------- PUBLIC SITE --------
 @app.route("/wisdomvault/")
 def home():
@@ -135,9 +135,9 @@ def api_get_quotes():
         {
             "id": q[0],
             "text": q[1],
-            "language": q[2],
-            "is_favorite": q[3],
-            "author": q[4]
+            "author": q[2],
+            "language": q[3],
+            "is_favorite": q[4]
         } for q in rows
     ])
 

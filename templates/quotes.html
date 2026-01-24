@@ -154,7 +154,7 @@ async function loadQuotes(reset = false) {
             <p class="quote-text">${q.text}</p>
 
             <div class="quote-author">
-                <span> ${q.author ? "—" + q.author : ""}</span>
+                <span> ${q.author !== "Unknown" ? "—" + q.author : ""}</span>
             </div>
         `;
 
