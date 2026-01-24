@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 import sqlite3
 import math
 from profile_data import PROFILE
@@ -18,6 +18,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS quotes (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 text TEXT NOT NULL,
+                author TEXT NOT NULL,
                 language TEXT NOT NULL
             )
         """)
@@ -25,9 +26,9 @@ def init_db():
 init_db()
 
 # -------- PUBLIC SITE --------
-@app.route("/wisdomvault")
+@app.route("/wisdomvault/")
 def home():
-    lang = request.args.get("lang", "en")
+    language = request.args.get("lang", "eng")
     page = int(request.args.get("page", 1))
 
     offset = (page - 1) * QUOTES_PER_PAGE
@@ -35,31 +36,111 @@ def home():
     with get_db() as conn:
         total = conn.execute(
             "SELECT COUNT(*) FROM quotes WHERE language=?",
-            (lang,)
+            (language,)
         ).fetchone()[0]
 
         rows = conn.execute(
-            "SELECT text FROM quotes WHERE language=? LIMIT ? OFFSET ?",
-            (lang, QUOTES_PER_PAGE, offset)
+            "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
+            (language, QUOTES_PER_PAGE, offset)
         ).fetchall()
 
-    quotes = [r[0] for r in rows]
+    quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
+    # [r[0] for r in rows]
     total_pages = math.ceil(total / QUOTES_PER_PAGE)
 
     return render_template(
-        "index.html",
+        "quotes.html",
         quotes=quotes,
         page=page,
         total_pages=total_pages,
-        lang=lang
+        lang=language
     )
 
+
+# Api to get the quotes for infinate scroll and search quote functionality
+@app.route("/wisdomvault/api/quotes")
+def api_get_quotes():
+    language = request.args.get("lang", "eng")
+    page = int(request.args.get("page", 1))
+    search = request.args.get("q", "").strip()
+
+    offset = (page - 1) * QUOTES_PER_PAGE
+    print(f"API Request - lang: {language}, page: {page}, search: '{search}'")
+    with get_db() as conn:
+        if search:
+            print(f"Searching for '{search}' in language '{language}'")
+            # total = conn.execute(
+            #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
+            #     (language, f"%{search}%")
+            # ).fetchone()[0]
+
+            rows = conn.execute(
+                "SELECT * FROM quotes WHERE language=? AND text LIKE ? LIMIT ? OFFSET ?",
+                (language, f"%{search}%", QUOTES_PER_PAGE, offset)
+            ).fetchall()
+        else:
+            # total = conn.execute(
+            #     "SELECT COUNT(*) FROM quotes WHERE language=?",
+            #     (language,)
+            # ).fetchone()[0]
+
+            rows = conn.execute(
+                "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
+                (language, QUOTES_PER_PAGE, offset)
+            ).fetchall()
+
+    # quotes = [{"id": r[0], "text": r[1], "language": r[2], "is_favorite": r[3]} for r in rows]
+    # total_pages = math.ceil(total / QUOTES_PER_PAGE)
+
+    return jsonify([
+        {
+            "id": q[0],
+            "text": q[1],
+            "language": q[2],
+            "is_favorite": q[3],
+            "author": q[4]
+        } for q in rows
+    ])
+
+
+# API to make the quote as favorite or unfavorite
+
+@app.route("/wisdomvault/api/favorite/<int:quote_id>", methods=["POST"])
+def api_toggle_favorite(quote_id):
+    with get_db() as conn:
+        current_status = conn.execute(
+            "SELECT is_favorite FROM quotes WHERE id=?",
+            (quote_id,)
+        ).fetchone()
+
+        if current_status is None:
+            return jsonify({"error": "Quote not found"}), 404
+
+        new_status = 0 if current_status[0] else 1
+
+        conn.execute(
+            "UPDATE quotes SET is_favorite=? WHERE id=?",
+            (new_status, quote_id)
+        )
+    return jsonify({"success": True})
+    # return jsonify({"id": quote_id, "is_favorite": new_status})
+
 # -------- ADMIN PANEL --------
-@app.route("/admin", methods=["GET", "POST"])
+@app.route("/wisdomvault/admin")
 def admin():
+    with get_db() as conn:
+        rows = conn.execute("SELECT * FROM quotes ORDER BY id DESC").fetchall()
+
+    quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
+
+    return render_template("admin.html", quotes=quotes)
+
+@app.route("/wisdomvault/admin/create", methods=["GET", "POST"])
+def create_quote():
     if request.method == "POST":
-        quote = request.form["quote"]
+        quote = request.form["text"]
         language = request.form["language"]
+        # author = request.form["author"]
 
         with get_db() as conn:
             conn.execute(
@@ -67,14 +148,33 @@ def admin():
                 (quote, language)
             )
 
-        return redirect(url_for("admin"))
+    return redirect(url_for("admin"))
 
-    return render_template("admin.html")
+    # return render_template("admin.html")
+@app.route("/wisdomvault/admin/update/<int:quote_id>", methods=["POST"])
+def update_quote(quote_id):
+    new_text = request.form["text"]
+    new_language = request.form["language"]
+
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE quotes SET text=?, language=? WHERE id=?",
+            (new_text, new_language, quote_id)
+        )
+
+    return redirect(url_for("admin"))
+
+@app.route("/wisdomvault/admin/delete/<int:quote_id>", methods=["POST"])
+def delete_quote(quote_id):
+    with get_db() as conn:
+        conn.execute("DELETE FROM quotes WHERE id=?", (quote_id,))
+
+    return redirect(url_for("admin"))
 
 @app.route("/")
 def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-    # app.run(debug=True)
+    # app.run(host="0.0.0.0", port=10000)
+    app.run(debug=True)

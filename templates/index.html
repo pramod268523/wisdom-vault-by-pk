@@ -24,10 +24,10 @@
 
 
 <div class="tabs">
-    <a href="/?lang=en" class="tab {% if lang == 'en' %}active{% endif %}">
+    <a href="/wisdomvault/?lang=eng" class="tab {% if lang == 'eng' %}active{% endif %}">
         English
     </a>
-    <a href="/?lang=kn" class="tab {% if lang == 'kn' %}active{% endif %}">
+    <a href="/wisdomvault/?lang=kan" class="tab {% if lang == 'kan' %}active{% endif %}">
         ಕನ್ನಡ
     </a>
 </div>
@@ -35,7 +35,7 @@
 <main class="container quote-grid">
     {% for quote in quotes %}
         <div class="quote-card">
-            {{ quote }}
+            {{ quote.text }}
         </div>
     {% endfor %}
 </main>

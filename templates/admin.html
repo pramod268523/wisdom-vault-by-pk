@@ -3,6 +3,7 @@
 <head>
     <title>Admin Panel</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/admin.css">
 </head>
 <body>
 
@@ -16,7 +17,7 @@
     </div>
 </header>
 
-<div class="container">
+<!-- <div class="container"> 
     <form method="POST" class="admin-form">
         <textarea name="quote" placeholder="Enter quote..." required></textarea>
 
@@ -30,6 +31,62 @@
 
     <a href="/">← Back to Website</a>
 </div>
+-->
+<div class="admin-container">
 
+    <h2>WisdomVault – Admin Panel</h2>
+
+    <!-- CREATE NEW QUOTE -->
+    <div class="card">
+        <h3>Add New Quote</h3>
+        <form action="/wisdomvault/admin/create" method="POST" class="form-grid">
+            <textarea name="text" placeholder="Quote text" required></textarea>
+            <!-- <input name="author" placeholder="Author" required> -->
+
+            <select name="language">
+                <option value="eng">English</option>
+                <option value="kan">Kannada</option>
+            </select>
+
+            <button type="submit">Add Quote</button>
+        </form>
+    </div>
+
+    <!-- QUOTES LIST -->
+    <div class="card">
+        <h3>Manage Quotes</h3>
+
+        {% for quote in quotes %}
+        <div class="quote-row">
+
+            <form
+                action="/wisdomvault/admin/update/{{ quote.id }}"
+                method="POST"
+                class="quote-form"
+            >
+                <textarea name="text">{{ quote.text }}</textarea>
+                <!-- <input name="author" value="{{ quote.author }}"> -->
+
+                <select name="language">
+                    <option value="eng" {% if quote.language == 'eng' %}selected{% endif %}>English</option>
+                    <option value="kan" {% if quote.language == 'kan' %}selected{% endif %}>Kannada</option>
+                </select>
+
+                <button class="update-btn">Update</button>
+            </form>
+
+            <form
+                action="/wisdomvault/admin/delete/{{ quote.id }}"
+                method="POST"
+                onsubmit="return confirm('Delete this quote?');"
+            >
+                <button class="delete-btn">Delete</button>
+            </form>
+
+        </div>
+        {% endfor %}
+    </div>
+    <a href="/wisdomvault">← Back to Website</a>
+</div>
 </body>
 </html>

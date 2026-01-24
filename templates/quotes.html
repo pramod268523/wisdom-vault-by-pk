@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WisdomVault – Quotes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='quotes.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-left">
+            <!-- <img src="/static/logo-pk.svg" alt="PK Logo" class="logo"> -->
+             <img src="{{ url_for('static', filename='images/pk-logo.png') }}"
+                alt="PK Logo"
+                class="logo">
+
+            <div class="title-block">
+                <h1 class="site-title">
+                    <span class="highlight">P</span>ersp<span class="highlight">K</span>T
+                </h1>
+                <p class="site-subtitle">
+                    Timeless wisdom from great minds
+                </p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <select id="language">
+                <option value="kan">ಕನ್ನಡ</option>
+                <option value="eng" selected>English</option>
+            </select>
+
+            <input
+                type="text"
+                id="search"
+                placeholder="Search quotes..."
+            />
+        </div>
+    </header>
+<div class="quotes-container">
+    <!-- Controls -->
+    <!--<div class="controls">
+        <select id="language">
+            <option value="kan">ಕನ್ನಡ</option>
+            <option value="eng" selected>English</option>
+        </select>
+
+        <input
+            type="text"
+            id="search"
+            placeholder="Search quotes..."
+        >
+    </div> -->
+
+    <div id="quotes-grid" class="quotes-grid"></div>
+
+    <div id="loader" class="loader">Loading...</div>
+
+</div>
+
+<script>
+let page = 1;
+let loading = false;
+let finished = false;
+
+const grid = document.getElementById("quotes-grid");
+const loader = document.getElementById("loader");
+const langSelect = document.getElementById("language");
+const searchInput = document.getElementById("search");
+
+async function loadQuotes(reset = false) {
+    
+    if ((loading || finished) && !reset) return;
+    loading = true;
+    loader.style.display = "block";
+
+    if (reset) {
+        page = 1;
+        finished = false;
+        grid.innerHTML = "";
+    }
+    console.log(`Fetching page ${page}...`);
+    const res = await fetch(
+        `/wisdomvault/api/quotes?lang=${langSelect.value}&page=${page}&q=${searchInput.value}`
+    );
+    const quotes = await res.json();
+    console.log(quotes);
+    if (quotes.length === 0) {
+        finished = true;
+        loader.innerText = "No more quotes";
+        return;
+    }
+
+    quotes.forEach(q => {
+        const card = document.createElement("div");
+        card.className = "quote-card";
+
+        card.innerHTML = `
+            <p class="quote-text">${q.text}</p>
+            <div class="quote-author">
+                <span> ${q.author ? "—" + q.author : ""}</span>
+                <button class="fav-btn ${q.is_favorite ? "active" : ""}"
+                    onclick="toggleFavorite(${q.id}, this)">
+                    ❤️
+                </button>
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+
+    page++;
+    loading = false;
+    loader.style.display = "none";
+}
+
+async function toggleFavorite(id, btn) {
+    await fetch(`/wisdomvault/api/favorite/${id}`, { method: "POST" });
+    btn.classList.toggle("active");
+}
+
+window.addEventListener("scroll", () => {
+    if (
+        window.innerHeight + window.scrollY >=
+        document.body.offsetHeight - 300
+    ) {
+        loadQuotes();
+    }
+});
+
+// Debounced search
+let timeout;
+searchInput.addEventListener("input", () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => loadQuotes(true), 400);
+});
+
+langSelect.addEventListener("change", () => loadQuotes(true));
+
+loadQuotes();
+</script>
+
+</body>
+</html>

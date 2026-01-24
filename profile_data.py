@@ -11,7 +11,7 @@ PROFILE = {
     # ),
 
     "skills": {
-        "Platforms": ["Salesforce", "Microsoft Copilot", "AWS", "Snowflake"],
+        "Platforms": ["Salesforce", "AWS", "Snowflake", "Microsoft Copilot"],
         "Languages": ["Python", "Apex-Salesforce", "JavaScript"],
         "AI & Data": ["LLMs", "RAG", "AI Agents"],
         "Tools": ["Git", "Docker", "CI/CD"]
@@ -44,10 +44,22 @@ PROFILE = {
 
     "projects": [
         {
-            "name": "PerspeKT",
+            "name": "PerspeKT - Wisdom Vault",
             "description": "A multilingual quotes and insights platform",
             "tech": ["Python", "Flask", "SQLite"],
             "link": "https://perspekt.work/"
+        },
+        {
+            "name": "Asynchronous Processing Framework",
+            "description": "A robust framework for handling high-volume data processing in Salesforce. Ensures system stability and performance under Salesforce governor limits.",
+            "tech": ["Salesforce", "Apex"],
+            "link": ""
+        },
+        {
+            "name": "Clinical Trials Management System",
+            "description": "A comprehensive application for managing clinical trials, risk management, and monitoring activities in the life sciences sector.",
+            "tech": ["Salesforce", "Apex", "LWC", "javaScript"],
+            "link": ""
         }
     ],
 
