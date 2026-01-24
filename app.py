@@ -60,34 +60,44 @@ def home():
 # Api to get the quotes for infinate scroll and search quote functionality
 @app.route("/wisdomvault/api/quotes")
 def api_get_quotes():
-    language = request.args.get("lang", "eng")
+    language = request.args.get("lang", "all")
     page = int(request.args.get("page", 1))
     search = request.args.get("q", "").strip()
 
     offset = (page - 1) * QUOTES_PER_PAGE
     print(f"API Request - lang: {language}, page: {page}, search: '{search}'")
+    query = "SELECT * FROM quotes WHERE 1=1"
+    params = []
     with get_db() as conn:
+        if language != "all":
+            query += " AND language = ?"
+            params.append(language)
         if search:
             print(f"Searching for '{search}' in language '{language}'")
-            # total = conn.execute(
-            #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
-            #     (language, f"%{search}%")
-            # ).fetchone()[0]
+            query += " AND text LIKE ?"
+            params.append(f"%{search}%")
+        query += " ORDER BY is_favorite DESC, id ASC LIMIT ? OFFSET ?"
+        params.extend([QUOTES_PER_PAGE, offset])
+        rows = conn.execute(query, params).fetchall()
+        print(f"Fetched {len(rows)} quotes from database.")
+            # UPDATE TTHE query to fetch all when language is all otherwise filter by language
+            
+                
+                # total = conn.execute(
+                #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
+                #     (language, f"%{search}%")
+                # ).fetchone()[0]
 
-            rows = conn.execute(
-                "SELECT * FROM quotes WHERE language=? AND text LIKE ? LIMIT ? OFFSET ?",
-                (language, f"%{search}%", QUOTES_PER_PAGE, offset)
-            ).fetchall()
-        else:
-            # total = conn.execute(
-            #     "SELECT COUNT(*) FROM quotes WHERE language=?",
-            #     (language,)
-            # ).fetchone()[0]
+            # rows = conn.execute(
+            #     "SELECT * FROM quotes WHERE language=? AND text LIKE ? LIMIT ? OFFSET ?",
+            #     (language, f"%{search}%", QUOTES_PER_PAGE, offset)
+            # ).fetchall()
+        # else:            
 
-            rows = conn.execute(
-                "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
-                (language, QUOTES_PER_PAGE, offset)
-            ).fetchall()
+        #     rows = conn.execute(
+        #         "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
+        #         (language, QUOTES_PER_PAGE, offset)
+        #     ).fetchall()
 
     # quotes = [{"id": r[0], "text": r[1], "language": r[2], "is_favorite": r[3]} for r in rows]
     # total_pages = math.ceil(total / QUOTES_PER_PAGE)
@@ -176,5 +186,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-    # app.run(debug=True)
+    # app.run(host="0.0.0.0", port=10000)
+    app.run(debug=True)
