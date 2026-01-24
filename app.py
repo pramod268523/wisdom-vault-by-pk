@@ -2,13 +2,17 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify
 import sqlite3
 import math
 from profile_data import PROFILE
+import os
 
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "database.db")
 app = Flask(__name__)
 DATABASE = "database.db"
 QUOTES_PER_PAGE = 10
 
 # -------- DATABASE HELPERS --------
+
 def get_db():
     return sqlite3.connect(DATABASE)
 
@@ -25,6 +29,20 @@ def init_db():
 
 init_db()
 
+def migrate_db():
+    with get_db() as conn:
+        try:
+            conn.execute("""
+                ALTER TABLE quotes
+                ADD COLUMN is_favorite INTEGER DEFAULT 0
+            """)    
+            print("Database migrated successfully.")
+        except sqlite3.OperationalError as e:
+            if "duplicate column name" in str(e):
+                print("Database already migrated.")
+            else:
+                print(f"Migration failed: {e}")
+migrate_db()
 # -------- PUBLIC SITE --------
 @app.route("/wisdomvault/")
 def home():
