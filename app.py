@@ -29,20 +29,29 @@ def init_db():
 
 init_db()
 
-def migrate_db():
+def migrate_author_default():
     with get_db() as conn:
         try:
             conn.execute("""
-                ALTER TABLE quotes
-                ADD COLUMN is_favorite INTEGER DEFAULT 0
-            """)    
-            print("Database migrated successfully.")
-        except sqlite3.OperationalError as e:
-            if "duplicate column name" in str(e):
-                print("Database already migrated.")
-            else:
-                print(f"Migration failed: {e}")
-migrate_db()
+                CREATE TABLE quotes_new (
+                    id INTEGER PRIMARY KEY,
+                    text TEXT NOT NULL,
+                    author TEXT NOT NULL DEFAULT 'Unknown',
+                    language TEXT NOT NULL,
+                    is_favorite INTEGER DEFAULT 0
+                )
+            """)
+            conn.execute("""
+                INSERT INTO quotes_new (id, text, author, language, is_favorite)
+                SELECT id, text,  COALESCE(author, 'Unknown'), language, is_favorite FROM quotes 
+            """)
+            conn.execute("DROP TABLE quotes")
+            conn.execute("ALTER TABLE quotes_new RENAME TO quotes")
+            print("Migration completed: 'author' column added with default values.")
+        except Exception:
+            pass  # Table already has 'author' column
+
+migrate_author_default()
 # -------- PUBLIC SITE --------
 @app.route("/wisdomvault/")
 def home():
@@ -168,8 +177,9 @@ def create_quote():
     if request.method == "POST":
         quote = request.form["text"]
         language = request.form["language"]
-        # author = request.form["author"]
-
+        author = request.form.get("author", "").strip()
+        if not author:
+            author = "Unknown"
         with get_db() as conn:
             conn.execute(
                 "INSERT INTO quotes (text, language) VALUES (?, ?)",
