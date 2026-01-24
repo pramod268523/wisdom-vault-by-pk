@@ -165,10 +165,21 @@ async function loadQuotes(reset = false) {
     loader.style.display = "none";
 }
 
-async function toggleFavorite(id, btn) {
-    await fetch(`/wisdomvault/api/favorite/${id}`, { method: "POST" });
-    btn.classList.toggle("active");
+function toggleFavorite(id, btn) {
+    btn.classList.add("pop");
+
+    fetch(`/wisdomvault/api/favorite/${id}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            btn.classList.toggle("active", data.is_favorite);
+        })
+        .catch(err => console.error(err))
+        .finally(() => {
+            // Remove animation class so it can re-trigger
+            setTimeout(() => btn.classList.remove("pop"), 450);
+        });
 }
+
 
 window.addEventListener("scroll", () => {
     if (
