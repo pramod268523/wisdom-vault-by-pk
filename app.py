@@ -125,8 +125,9 @@ def api_get_quotes():
     if search:
         query += f" AND text ILIKE {ph}"
         params.append(f"%{search}%")
-
-    query += " ORDER BY id DESC"
+    query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
+    params.extend([QUOTES_PER_PAGE, offset])
+    # query += " ORDER BY id DESC"
 
     print("FINAL QUERY:", query)
     print("PARAMS:", params)
