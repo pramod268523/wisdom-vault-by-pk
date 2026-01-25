@@ -108,12 +108,12 @@ def api_get_quotes():
 
     offset = (page - 1) * QUOTES_PER_PAGE
     print(f"API Request - lang: {language}, page: {page}, search: '{search}'")
-    query = "SELECT * FROM quotes WHERE 1=1"
+    query = "SELECT * FROM public.quotes WHERE 1=1"
     params = []
     ph = placeholder()
     with get_db() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT * FROM public.quotes")
+        cur.execute("SELECT * FROM public.quotes WHERE 1=1", [])
         rowsall = cur.fetchall()
 
         print("FETCHED ROWS COUNT:", len(rowsall))
