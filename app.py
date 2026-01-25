@@ -68,10 +68,11 @@ def home():
     with get_db() as conn:
         cur = conn.cursor()
         ph = placeholder()
-        total = cur.execute(
+        recs = cur.execute(
             f"SELECT COUNT(*) FROM quotes WHERE language={ph}",
             (language,)
-        ).fetchone()[0]
+        )
+        total = recs.fetchone()[0] 
 
         rows = cur.execute(
             f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
@@ -158,11 +159,12 @@ def api_toggle_favorite(quote_id):
     with get_db() as conn:
         cur = conn.cursor()
         ph = placeholder()
-        current_status = cur.execute(
+        row = cur.execute(
             f"SELECT is_favorite FROM quotes WHERE id={ph}",
             (quote_id,)
-        ).fetchone()
+        )
 
+        current_status = row.fetchone()
         if current_status is None:
             return jsonify({"error": "Quote not found"}), 404
 
