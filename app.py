@@ -135,7 +135,7 @@ def api_get_quotes():
                     "is_favorite": q[4]
                 } for q in rows
             ])
-        print(f"Fetched {len(rows)} quotes from database.")
+            print(f"Fetched {len(rows)} quotes from database.")
             # UPDATE THE query to fetch all when language is all otherwise filter by language
         cur.close()
         # conn.close()
