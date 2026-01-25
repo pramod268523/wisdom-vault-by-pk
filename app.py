@@ -62,7 +62,7 @@ create_tables()
 def home():
     language = request.args.get("lang", "eng")
     page = int(request.args.get("page", 1))
-
+    total_pages = 0
     offset = (page - 1) * QUOTES_PER_PAGE
 
     with get_db() as conn:
@@ -72,6 +72,7 @@ def home():
             f"SELECT COUNT(*) FROM quotes WHERE language={ph}",
             (language,)
         )
+        
         if recs is not None:
             total = recs.fetchone()[0]
             total_pages = math.ceil(total / QUOTES_PER_PAGE)
