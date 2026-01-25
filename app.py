@@ -113,6 +113,11 @@ def api_get_quotes():
     ph = placeholder()
     with get_db() as conn:
         cur = conn.cursor()
+        cur.execute("SELECT * FROM public.quotes")
+        rowsall = cur.fetchall()
+
+        print("FETCHED ROWS COUNT:", len(rowsall))
+        print("ROWS:", rowsall)
         if language != "all":
             query += f" AND language = {ph}"
             params.append(language)
@@ -231,6 +236,7 @@ def create_quote():
                 conn.rollback()
             finally:
                 cur.close()
+                conn.close()
     return redirect(url_for("admin"))
 
     # return render_template("admin.html")
@@ -265,5 +271,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    # app.run(host="0.0.0.0", port=10000)
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=10000)
+    # app.run(debug=True)
