@@ -4,7 +4,7 @@ import math
 from profile_data import PROFILE
 import os
 from migrations import create_tables
-from db import placeholder, get_db, IS_POSTGRES
+from db import placeholder, get_db, IS_POSTGRES, get_cursor
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
@@ -108,39 +108,38 @@ def api_get_quotes():
 
     offset = (page - 1) * QUOTES_PER_PAGE
     print(f"API Request - lang: {language}, page: {page}, search: '{search}'")
-    query = "SELECT * FROM public.quotes WHERE 1=1"
+    query = "SELECT * FROM quotes WHERE 1=1"
     params = []
     ph = placeholder()
-    with get_db() as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT * FROM public.quotes WHERE 1=1", [])
-        rowsall = cur.fetchall()
-        cur.execute("SELECT current_database(), current_user, inet_server_addr();")
-        print("DB IDENTITY:", cur.fetchone())
+    conn = get_db()
+    cur = get_cursor(conn)
+    ph = placeholder()
 
+    query = "SELECT * FROM public.quotes WHERE 1=1"
+    params = []
 
-        print("FETCHED ROWS COUNT:", len(rowsall))
-        print("ROWS:", rowsall)
-        if language and language != "all":
-            query += f" AND language = {ph}"
-            params.append(language)
+    if language != "all":
+        query += f" AND language = {ph}"
+        params.append(language)
 
-        if search:
-            print(f"Searching for '{search}' in language '{language}'")
-            query += f" AND text LIKE {ph}"
-            params.append(f"%{search}%")
-        # query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
-        # params.extend([QUOTES_PER_PAGE, offset])
-        print("FINAL QUERY:", query)
-        print("PARAMS:", params)
+    if search:
+        query += f" AND text ILIKE {ph}"
+        params.append(f"%{search}%")
 
-        rows = cur.execute(query, params)
-        print("EXECUTED QUERY.")
-        print("ROWS:", rows)
-        retquotes = jsonify([])
-        if rows is not None:
-            rows = rows.fetchall()
-            retquotes = jsonify([
+    query += " ORDER BY id DESC"
+
+    print("FINAL QUERY:", query)
+    print("PARAMS:", params)
+
+    cur.execute(query, params)
+    rows = cur.fetchall()
+
+    print("ROWS FETCHED:", len(rows))
+    
+    cur.close()
+    # conn.close()
+
+    return jsonify([
                 {
                     "id": q[0],
                     "text": q[1],
@@ -149,30 +148,50 @@ def api_get_quotes():
                     "is_favorite": q[4]
                 } for q in rows
             ])
-            print(f"Fetched {len(rows)} quotes from database.")
-            # UPDATE THE query to fetch all when language is all otherwise filter by language
-        cur.close()
-        # conn.close()
-             # total = conn.execute(
-             #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
-             #     (language, f"%{search}%")
-             # ).fetchone()[0]
 
-            # rows = conn.execute(
-            #     "SELECT * FROM quotes WHERE language=? AND text LIKE ? LIMIT ? OFFSET ?",
-            #     (language, f"%{search}%", QUOTES_PER_PAGE, offset)
-            # ).fetchall()
-        # else:            
 
-        #     rows = conn.execute(
-        #         "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
-        #         (language, QUOTES_PER_PAGE, offset)
-        #     ).fetchall()
+    # with get_db() as conn:
+    #     cur = conn.cursor()
+    #     cur.execute("SELECT * FROM quotes WHERE 1=1", [])
+    #     rowsall = cur.fetchall()
+    #     # cur.execute("SELECT current_database(), current_user, inet_server_addr();")
+    #     print("DB IDENTITY:", cur.fetchone())
 
-    # quotes = [{"id": r[0], "text": r[1], "language": r[2], "is_favorite": r[3]} for r in rows]
-    # total_pages = math.ceil(total / QUOTES_PER_PAGE)
 
-    return retquotes
+    #     print("FETCHED ROWS COUNT:", len(rowsall))
+    #     print("ROWS:", rowsall)
+    #     if language and language != "all":
+    #         query += f" AND language = {ph}"
+    #         params.append(language)
+
+    #     if search:
+    #         print(f"Searching for '{search}' in language '{language}'")
+    #         query += f" AND text LIKE {ph}"
+    #         params.append(f"%{search}%")
+    #     # query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
+    #     # params.extend([QUOTES_PER_PAGE, offset])
+    #     print("FINAL QUERY:", query)
+    #     print("PARAMS:", params)
+
+    #     rows = cur.execute(query, params)
+    #     print("EXECUTED QUERY.")
+    #     print("ROWS:", rows)
+    #     retquotes = jsonify([])
+    #     if rows is not None:
+    #         rows = rows.fetchall()
+    #         retquotes = jsonify([
+    #             {
+    #                 "id": q[0],
+    #                 "text": q[1],
+    #                 "author": q[2],
+    #                 "language": q[3],
+    #                 "is_favorite": q[4]
+    #             } for q in rows
+    #         ])
+    #         print(f"Fetched {len(rows)} quotes from database.")
+    #         # UPDATE THE query to fetch all when language is all otherwise filter by language
+    #     cur.close()
+    # return retquotes
 
 
 # API to make the quote as favorite or unfavorite
