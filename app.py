@@ -265,7 +265,7 @@ def create_quote():
                 conn.rollback()
             finally:
                 cur.close()
-                conn.close()
+                # conn.close()
     return redirect(url_for("admin"))
 
     # return render_template("admin.html")
