@@ -118,16 +118,22 @@ def api_get_quotes():
 
         print("FETCHED ROWS COUNT:", len(rowsall))
         print("ROWS:", rowsall)
-        if language != "all":
+        if language and language != "all":
             query += f" AND language = {ph}"
             params.append(language)
+
         if search:
             print(f"Searching for '{search}' in language '{language}'")
             query += f" AND text LIKE {ph}"
             params.append(f"%{search}%")
-        query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
-        params.extend([QUOTES_PER_PAGE, offset])
+        # query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
+        # params.extend([QUOTES_PER_PAGE, offset])
+        print("FINAL QUERY:", query)
+        print("PARAMS:", params)
+
         rows = cur.execute(query, params)
+        print("EXECUTED QUERY.")
+        print("ROWS:", rows)
         retquotes = jsonify([])
         if rows is not None:
             rows = rows.fetchall()
