@@ -80,6 +80,7 @@ def home():
             f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
             (language, QUOTES_PER_PAGE, offset)
         )
+        quotes = []
         if rows is not None:
             rows = rows.fetchall()
             quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
