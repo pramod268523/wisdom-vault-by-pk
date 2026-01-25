@@ -7,7 +7,7 @@ IS_POSTGRES = bool(os.environ.get("DATABASE_URL"))
 
 def get_db():
     database_url = os.environ.get("DATABASE_URL")
-
+    print("DATABASE_URL:", database_url)
     if database_url:
         # Render / Production
         return psycopg2.connect(
