@@ -78,7 +78,9 @@ def home():
         rows = cur.execute(
             f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
             (language, QUOTES_PER_PAGE, offset)
-        ).fetchall()
+        )
+        if rows is not None:
+            rows = rows.fetchall()
         cur.close()
         # conn.close()
 
@@ -118,7 +120,9 @@ def api_get_quotes():
             params.append(f"%{search}%")
         query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
         params.extend([QUOTES_PER_PAGE, offset])
-        rows = cur.execute(query, params).fetchall()
+        rows = cur.execute(query, params)
+        if rows is not None:
+            rows = rows.fetchall()
         print(f"Fetched {len(rows)} quotes from database.")
             # UPDATE THE query to fetch all when language is all otherwise filter by language
         cur.close()
@@ -186,7 +190,9 @@ def api_toggle_favorite(quote_id):
 def admin():
     with get_db() as conn:
         cur = conn.cursor()
-        rows = cur.execute("SELECT * FROM quotes ORDER BY id DESC").fetchall()
+        rows = cur.execute("SELECT * FROM quotes ORDER BY id DESC")
+        if rows is not None:
+            rows = rows.fetchall()
         cur.close()
         # conn.close()
 
@@ -246,5 +252,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-    # app.run(debug=True)
+    # app.run(host="0.0.0.0", port=10000)
+    app.run(debug=True)
