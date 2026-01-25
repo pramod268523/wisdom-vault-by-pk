@@ -66,15 +66,19 @@ def home():
     offset = (page - 1) * QUOTES_PER_PAGE
 
     with get_db() as conn:
-        total = conn.execute(
-            "SELECT COUNT(*) FROM quotes WHERE language=?",
+        cur = conn.cursor()
+        ph = placeholder()
+        total = cur.execute(
+            f"SELECT COUNT(*) FROM quotes WHERE language={ph}",
             (language,)
         ).fetchone()[0]
 
-        rows = conn.execute(
-            "SELECT * FROM quotes WHERE language=? LIMIT ? OFFSET ?",
+        rows = cur.execute(
+            f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
             (language, QUOTES_PER_PAGE, offset)
         ).fetchall()
+        cur.close()
+        # conn.close()
 
     quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
     # [r[0] for r in rows]
@@ -102,6 +106,7 @@ def api_get_quotes():
     params = []
     ph = placeholder()
     with get_db() as conn:
+        cur = conn.cursor()
         if language != "all":
             query += f" AND language = {ph}"
             params.append(language)
@@ -111,15 +116,15 @@ def api_get_quotes():
             params.append(f"%{search}%")
         query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
         params.extend([QUOTES_PER_PAGE, offset])
-        rows = conn.execute(query, params).fetchall()
+        rows = cur.execute(query, params).fetchall()
         print(f"Fetched {len(rows)} quotes from database.")
-            # UPDATE TTHE query to fetch all when language is all otherwise filter by language
-            
-                
-                # total = conn.execute(
-                #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
-                #     (language, f"%{search}%")
-                # ).fetchone()[0]
+            # UPDATE THE query to fetch all when language is all otherwise filter by language
+        cur.close()
+        # conn.close()
+             # total = conn.execute(
+             #     "SELECT COUNT(*) FROM quotes WHERE language=? AND text LIKE ?",
+             #     (language, f"%{search}%")
+             # ).fetchone()[0]
 
             # rows = conn.execute(
             #     "SELECT * FROM quotes WHERE language=? AND text LIKE ? LIMIT ? OFFSET ?",
@@ -151,8 +156,9 @@ def api_get_quotes():
 @app.route("/wisdomvault/api/favorite/<int:quote_id>", methods=["POST"])
 def api_toggle_favorite(quote_id):
     with get_db() as conn:
+        cur = conn.cursor()
         ph = placeholder()
-        current_status = conn.execute(
+        current_status = cur.execute(
             f"SELECT is_favorite FROM quotes WHERE id={ph}",
             (quote_id,)
         ).fetchone()
@@ -162,10 +168,13 @@ def api_toggle_favorite(quote_id):
 
         new_status = 0 if current_status[0] else 1
 
-        conn.execute(
+        cur.execute(
             f"UPDATE quotes SET is_favorite={ph} WHERE id={ph}",
             (new_status, quote_id)
         )
+        conn.commit()
+        cur.close()
+        # conn.close()
     return jsonify({"success": True})
     # return jsonify({"id": quote_id, "is_favorite": new_status})
 
@@ -173,7 +182,10 @@ def api_toggle_favorite(quote_id):
 @app.route("/wisdomvault/admin")
 def admin():
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM quotes ORDER BY id DESC").fetchall()
+        cur = conn.cursor()
+        rows = cur.execute("SELECT * FROM quotes ORDER BY id DESC").fetchall()
+        cur.close()
+        # conn.close()
 
     quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
 
@@ -188,11 +200,14 @@ def create_quote():
         if not author:
             author = "Unknown"
         with get_db() as conn:
+            cur = conn.cursor()
             ph = placeholder()
-            conn.execute(
+            cur.execute(
                 f"INSERT INTO quotes (text, author, language) VALUES ({ph}, {ph}, {ph})",
                 (quote, author, language)
             )
+            cur.close()
+        conn.commit()
 
     return redirect(url_for("admin"))
 
@@ -203,20 +218,24 @@ def update_quote(quote_id):
     new_language = request.form["language"]
 
     with get_db() as conn:
+        cur = conn.cursor()
         ph = placeholder()
-        conn.execute(
+        cur.execute(
             f"UPDATE quotes SET text={ph}, language={ph} WHERE id={ph}",
             (new_text, new_language, quote_id)
         )
-
+        cur.close()
+    conn.commit()
     return redirect(url_for("admin"))
 
 @app.route("/wisdomvault/admin/delete/<int:quote_id>", methods=["POST"])
 def delete_quote(quote_id):
     with get_db() as conn:
+        cur = conn.cursor()
         ph = placeholder()
-        conn.execute(f"DELETE FROM quotes WHERE id={ph}", (quote_id,))
-
+        cur.execute(f"DELETE FROM quotes WHERE id={ph}", (quote_id,))
+        cur.close()
+    conn.commit()
     return redirect(url_for("admin"))
 
 @app.route("/")
