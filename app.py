@@ -115,6 +115,9 @@ def api_get_quotes():
         cur = conn.cursor()
         cur.execute("SELECT * FROM public.quotes WHERE 1=1", [])
         rowsall = cur.fetchall()
+        cur.execute("SELECT current_database(), current_user, inet_server_addr();")
+        print("DB IDENTITY:", cur.fetchone())
+
 
         print("FETCHED ROWS COUNT:", len(rowsall))
         print("ROWS:", rowsall)
