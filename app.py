@@ -194,13 +194,13 @@ def api_toggle_favorite(quote_id):
 def admin():
     with get_db() as conn:
         cur = conn.cursor()
+        quotes = []
         rows = cur.execute("SELECT * FROM quotes ORDER BY id DESC")
         if rows is not None:
             rows = rows.fetchall()
+            quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
         cur.close()
         # conn.close()
-
-    quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
 
     return render_template("admin.html", quotes=quotes)
 
