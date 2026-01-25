@@ -8,6 +8,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
 print("DB PATH:", os.path.abspath(DB_PATH))
+print("DB exists?", os.path.exists(DB_PATH))
 app = Flask(__name__)
 DATABASE = "database.db"
 QUOTES_PER_PAGE = 10
