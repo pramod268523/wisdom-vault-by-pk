@@ -4,7 +4,7 @@ import math
 from profile_data import PROFILE
 import os
 from migrations import create_tables
-from db import placeholder, get_db
+from db import placeholder, get_db, IS_POSTGRES
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
@@ -206,22 +206,31 @@ def admin():
 
 @app.route("/wisdomvault/admin/create", methods=["GET", "POST"])
 def create_quote():
+    print("USING POSTGRES:", IS_POSTGRES)
     if request.method == "POST":
         quote = request.form["text"]
         language = request.form["language"]
         author = request.form.get("author", "").strip()
+        print("🔥 ADMIN CREATE QUOTE ROUTE HIT")
+        print("FORM DATA:", dict(request.form))
         if not author:
             author = "Unknown"
         with get_db() as conn:
-            cur = conn.cursor()
-            ph = placeholder()
-            cur.execute(
-                f"INSERT INTO quotes (text, author, language) VALUES ({ph}, {ph}, {ph})",
-                (quote, author, language)
-            )
-            cur.close()
-        conn.commit()
-
+            try:
+                print("Inserting quote into database...")
+                cur = conn.cursor()
+                ph = placeholder()
+                cur.execute(
+                    f"INSERT INTO quotes (text, author, language) VALUES ({ph}, {ph}, {ph})",
+                    (quote, author, language)
+                )
+                conn.commit()
+                # cur.close()
+            except Exception as e:
+                print("Error preparing to insert quote:", e)
+                conn.rollback()
+            finally:
+                cur.close()
     return redirect(url_for("admin"))
 
     # return render_template("admin.html")
@@ -256,5 +265,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-    # app.run(debug=True)
+    # app.run(host="0.0.0.0", port=10000)
+    app.run(debug=True)
