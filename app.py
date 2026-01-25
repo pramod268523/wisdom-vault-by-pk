@@ -72,7 +72,8 @@ def home():
             f"SELECT COUNT(*) FROM quotes WHERE language={ph}",
             (language,)
         )
-        total = recs.fetchone()[0] 
+        if recs is not None:
+            total = recs.fetchone()[0] 
 
         rows = cur.execute(
             f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
@@ -163,8 +164,8 @@ def api_toggle_favorite(quote_id):
             f"SELECT is_favorite FROM quotes WHERE id={ph}",
             (quote_id,)
         )
-
-        current_status = row.fetchone()
+        if row is not None:
+            current_status = row.fetchone()
         if current_status is None:
             return jsonify({"error": "Quote not found"}), 404
 
