@@ -138,16 +138,16 @@ def api_get_quotes():
     
     cur.close()
     # conn.close()
-
-    return jsonify([
-                {
-                    "id": q[0],
-                    "text": q[1],
-                    "author": q[2],
-                    "language": q[3],
-                    "is_favorite": q[4]
-                } for q in rows
-            ])
+    return jsonify(rows)
+    # return jsonify([
+    #             {
+    #                 "id": q[0],
+    #                 "text": q[1],
+    #                 "author": q[2],
+    #                 "language": q[3],
+    #                 "is_favorite": q[4]
+    #             } for q in rows
+    #         ])
 
 
     # with get_db() as conn:
