@@ -73,7 +73,8 @@ def home():
             (language,)
         )
         if recs is not None:
-            total = recs.fetchone()[0] 
+            total = recs.fetchone()[0]
+            total_pages = math.ceil(total / QUOTES_PER_PAGE)
 
         rows = cur.execute(
             f"SELECT * FROM quotes WHERE language={ph} LIMIT {ph} OFFSET {ph}",
@@ -81,12 +82,11 @@ def home():
         )
         if rows is not None:
             rows = rows.fetchall()
+            quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
         cur.close()
         # conn.close()
-
-    quotes = [{"id": r[0], "text": r[1], "language": r[2]} for r in rows]
     # [r[0] for r in rows]
-    total_pages = math.ceil(total / QUOTES_PER_PAGE)
+    
 
     return render_template(
         "quotes.html",
@@ -121,8 +121,18 @@ def api_get_quotes():
         query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
         params.extend([QUOTES_PER_PAGE, offset])
         rows = cur.execute(query, params)
+        retquotes = jsonify([])
         if rows is not None:
             rows = rows.fetchall()
+            retquotes = jsonify([
+                {
+                    "id": q[0],
+                    "text": q[1],
+                    "author": q[2],
+                    "language": q[3],
+                    "is_favorite": q[4]
+                } for q in rows
+            ])
         print(f"Fetched {len(rows)} quotes from database.")
             # UPDATE THE query to fetch all when language is all otherwise filter by language
         cur.close()
@@ -146,15 +156,7 @@ def api_get_quotes():
     # quotes = [{"id": r[0], "text": r[1], "language": r[2], "is_favorite": r[3]} for r in rows]
     # total_pages = math.ceil(total / QUOTES_PER_PAGE)
 
-    return jsonify([
-        {
-            "id": q[0],
-            "text": q[1],
-            "author": q[2],
-            "language": q[3],
-            "is_favorite": q[4]
-        } for q in rows
-    ])
+    return retquotes
 
 
 # API to make the quote as favorite or unfavorite
@@ -252,5 +254,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    # app.run(host="0.0.0.0", port=10000)
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=10000)
+    # app.run(debug=True)
