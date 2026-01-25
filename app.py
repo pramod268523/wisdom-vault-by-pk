@@ -3,7 +3,8 @@ import sqlite3
 import math
 from profile_data import PROFILE
 import os
-
+from migrations import create_tables
+from db import placeholder, get_db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
@@ -15,8 +16,8 @@ QUOTES_PER_PAGE = 10
 
 # -------- DATABASE HELPERS --------
 
-def get_db():
-    return sqlite3.connect(DATABASE)
+# def get_db():
+#     return sqlite3.connect(DATABASE)
 
 def init_db():
     with get_db() as conn:
@@ -30,7 +31,8 @@ def init_db():
             )
         """)
 
-init_db()
+# init_db()
+create_tables()
 
 # def migrate_author_default():
 #     with get_db() as conn:
@@ -98,15 +100,16 @@ def api_get_quotes():
     print(f"API Request - lang: {language}, page: {page}, search: '{search}'")
     query = "SELECT * FROM quotes WHERE 1=1"
     params = []
+    ph = placeholder()
     with get_db() as conn:
         if language != "all":
-            query += " AND language = ?"
+            query += f" AND language = {ph}"
             params.append(language)
         if search:
             print(f"Searching for '{search}' in language '{language}'")
-            query += " AND text LIKE ?"
+            query += f" AND text LIKE {ph}"
             params.append(f"%{search}%")
-        query += " ORDER BY is_favorite DESC, id ASC LIMIT ? OFFSET ?"
+        query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
         params.extend([QUOTES_PER_PAGE, offset])
         rows = conn.execute(query, params).fetchall()
         print(f"Fetched {len(rows)} quotes from database.")
@@ -148,8 +151,9 @@ def api_get_quotes():
 @app.route("/wisdomvault/api/favorite/<int:quote_id>", methods=["POST"])
 def api_toggle_favorite(quote_id):
     with get_db() as conn:
+        ph = placeholder()
         current_status = conn.execute(
-            "SELECT is_favorite FROM quotes WHERE id=?",
+            f"SELECT is_favorite FROM quotes WHERE id={ph}",
             (quote_id,)
         ).fetchone()
 
@@ -159,7 +163,7 @@ def api_toggle_favorite(quote_id):
         new_status = 0 if current_status[0] else 1
 
         conn.execute(
-            "UPDATE quotes SET is_favorite=? WHERE id=?",
+            f"UPDATE quotes SET is_favorite={ph} WHERE id={ph}",
             (new_status, quote_id)
         )
     return jsonify({"success": True})
@@ -184,9 +188,10 @@ def create_quote():
         if not author:
             author = "Unknown"
         with get_db() as conn:
+            ph = placeholder()
             conn.execute(
-                "INSERT INTO quotes (text, language) VALUES (?, ?)",
-                (quote, language)
+                f"INSERT INTO quotes (text, author, language) VALUES ({ph}, {ph}, {ph})",
+                (quote, author, language)
             )
 
     return redirect(url_for("admin"))
@@ -198,8 +203,9 @@ def update_quote(quote_id):
     new_language = request.form["language"]
 
     with get_db() as conn:
+        ph = placeholder()
         conn.execute(
-            "UPDATE quotes SET text=?, language=? WHERE id=?",
+            f"UPDATE quotes SET text={ph}, language={ph} WHERE id={ph}",
             (new_text, new_language, quote_id)
         )
 
@@ -208,7 +214,8 @@ def update_quote(quote_id):
 @app.route("/wisdomvault/admin/delete/<int:quote_id>", methods=["POST"])
 def delete_quote(quote_id):
     with get_db() as conn:
-        conn.execute("DELETE FROM quotes WHERE id=?", (quote_id,))
+        ph = placeholder()
+        conn.execute(f"DELETE FROM quotes WHERE id={ph}", (quote_id,))
 
     return redirect(url_for("admin"))
 
@@ -217,5 +224,5 @@ def myprofile():
     return render_template("myprofile.html", profile=PROFILE)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-    # app.run(debug=True)
+    # app.run(host="0.0.0.0", port=10000)
+    app.run(debug=True)
