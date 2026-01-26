@@ -241,8 +241,8 @@ def api_toggle_favorite(quote_id):
     # if current_status is None:
     #     return jsonify({"error": "Quote not found"}), 404
 
-    print("CURRENT STATUS:", current_status)
-    new_status = 0 if current_status[0] else 1
+    print("CURRENT STATUS:", current_status[0])
+    new_status = 0 if current_status['is_favorite'] else 1
     print("NEW STATUS TO SET:", new_status)
     cur.execute(
         f"UPDATE quotes SET is_favorite={ph} WHERE id={ph}",
