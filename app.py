@@ -113,6 +113,22 @@ def api_get_quotes():
     ph = placeholder()
     conn = get_db()
     cur = get_cursor(conn)
+    print("---- DEBUG START ----")
+    print("API:", request.path)
+    print("AUTOCOMMIT:", conn.autocommit)
+    print("ISOLATION:", conn.isolation_level)
+
+    cur.execute("SHOW search_path;")
+    print("SEARCH_PATH:", cur.fetchone())
+
+    cur.execute("SELECT current_database(), current_user, inet_server_addr();")
+    print("DB IDENTITY:", cur.fetchone())
+
+    print("QUERY:", query)
+    print("PARAMS:", params)
+    print("CURSOR TYPE:", type(cur))
+    print("---- DEBUG END ----")
+
     ph = placeholder()
 
     query = "SELECT * FROM public.quotes WHERE 1=1"
@@ -201,6 +217,7 @@ def api_get_quotes():
 def api_toggle_favorite(quote_id):
     print("TOGGLING FAVORITE FOR QUOTE ID:", quote_id)
     conn = get_db()
+    conn.autocommit = True
     cur = get_cursor(conn)
     cur.execute("SELECT current_database(), current_user, inet_server_addr();")
     print("🧠 ADMIN DB IDENTITY:", cur.fetchone())
@@ -209,6 +226,9 @@ def api_toggle_favorite(quote_id):
     ph = placeholder()
     params = []
     params.append(quote_id)
+    print("cur is closed?", cur.closed)
+    cur.execute("SELECT * FROM public.quotes WHERE id = 1")
+    print("HARDCODED FETCH:", cur.fetchone())
     row = cur.execute(
         f"SELECT is_favorite FROM public.quotes WHERE id={ph}",
         params
@@ -237,17 +257,31 @@ def api_toggle_favorite(quote_id):
 @app.route("/wisdomvault/admin")
 def admin():
     conn = get_db()
+    conn.autocommit = True
     cur = get_cursor(conn)
+    print("---- DEBUG START ----")
+    print("API:", request.path)
+    print("AUTOCOMMIT:", conn.autocommit)
+    print("ISOLATION:", conn.isolation_level)
+
+    cur.execute("SHOW search_path;")
+    print("SEARCH_PATH:", cur.fetchone())
+
     cur.execute("SELECT current_database(), current_user, inet_server_addr();")
-    print("🧠 ADMIN DB IDENTITY:", cur.fetchone())
-    cur.execute("SELECT COUNT(*) FROM public.quotes")
-    print("ADMIN COUNT:", cur.fetchone())
+    print("DB IDENTITY:", cur.fetchone())
+
+    print("QUERY:", query)
+    print("PARAMS:", params)
+    print("CURSOR TYPE:", type(cur))
+    print("---- DEBUG END ----")
+
 
     # with get_db() as conn:
     quotes = []
+    print("CURSOR CLOSED:", cur.closed)
     rows = cur.execute("SELECT * FROM public.quotes")
     print("EXECUTED ADMIN QUERY.")
-    print("ROWS:", rows)
+    print("ROWS:", rows.fetchall())
     if rows is not None:
         rows = rows.fetchall()
         print("ROWS FETCHED:", len(rows))
