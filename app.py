@@ -199,28 +199,31 @@ def api_get_quotes():
 
 @app.route("/wisdomvault/api/favorite/<int:quote_id>", methods=["POST"])
 def api_toggle_favorite(quote_id):
-    with get_db() as conn:
-        cur = conn.cursor()
-        ph = placeholder()
-        row = cur.execute(
-            f"SELECT is_favorite FROM quotes WHERE id={ph}",
-            (quote_id,)
-        )
-        current_status = None
-        if row is not None:
-            current_status = row.fetchone()
-        if current_status is None:
-            return jsonify({"error": "Quote not found"}), 404
+    conn = get_db()
+    cur = get_cursor(conn)
+# with get_db() as conn:
+    ph = placeholder()
+    row = cur.execute(
+        f"SELECT is_favorite FROM quotes WHERE id={ph}",
+        (quote_id,)
+    )
+    current_status = None
+    print("ROW FETCHED FOR FAVORITE STATUS:", row)
+    if row is not None:
+        current_status = row.fetchone()
+    if current_status is None:
+        return jsonify({"error": "Quote not found"}), 404
 
-        new_status = 0 if current_status[0] else 1
-
-        cur.execute(
-            f"UPDATE quotes SET is_favorite={ph} WHERE id={ph}",
-            (new_status, quote_id)
-        )
-        conn.commit()
-        cur.close()
-        # conn.close()
+    print("CURRENT STATUS:", current_status)
+    new_status = 0 if current_status[0] else 1
+    print("NEW STATUS TO SET:", new_status)
+    cur.execute(
+        f"UPDATE quotes SET is_favorite={ph} WHERE id={ph}",
+        (new_status, quote_id)
+    )
+    conn.commit()
+    cur.close()
+    # conn.close()
     return jsonify({"success": True})
     # return jsonify({"id": quote_id, "is_favorite": new_status})
 
