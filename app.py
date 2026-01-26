@@ -207,9 +207,11 @@ def api_toggle_favorite(quote_id):
 
 # with get_db() as conn:
     ph = placeholder()
+    params = []
+    params.append(quote_id)
     row = cur.execute(
         f"SELECT is_favorite FROM public.quotes WHERE id={ph}",
-        (quote_id,)
+        params
     )
     current_status = None
     print("ROW FETCHED FOR FAVORITE STATUS:", row)
@@ -243,7 +245,7 @@ def admin():
 
     # with get_db() as conn:
     quotes = []
-    rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC", ())
+    rows = cur.execute("SELECT * FROM public.quotes")
     print("EXECUTED ADMIN QUERY.")
     print("ROWS:", rows)
     if rows is not None:
