@@ -228,7 +228,7 @@ def api_toggle_favorite(quote_id):
 @app.route("/wisdomvault/admin")
 def admin():
     with get_db() as conn:
-        cur = conn.cursor()
+        cur = get_cursor(conn)
         quotes = []
         rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC")
         if rows is not None:
