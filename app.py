@@ -231,7 +231,7 @@ def admin():
     cur = get_cursor(conn)
     # with get_db() as conn:
     quotes = []
-    rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC")
+    rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC", ())
     print("EXECUTED ADMIN QUERY.")
     print("ROWS:", rows)
     if rows is not None:
