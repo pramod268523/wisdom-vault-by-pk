@@ -227,15 +227,18 @@ def api_toggle_favorite(quote_id):
 # -------- ADMIN PANEL --------
 @app.route("/wisdomvault/admin")
 def admin():
-    with get_db() as conn:
-        cur = get_cursor(conn)
-        quotes = []
-        rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC")
-        if rows is not None:
-            rows = rows.fetchall()
-            print("ROWS FETCHED:", len(rows))
-            quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
-        cur.close()
+    conn = get_db()
+    cur = get_cursor(conn)
+    # with get_db() as conn:
+    quotes = []
+    rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC")
+    print("EXECUTED ADMIN QUERY.")
+    print("ROWS:", rows)
+    if rows is not None:
+        rows = rows.fetchall()
+        print("ROWS FETCHED:", len(rows))
+        quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
+    cur.close()
         # conn.close()
 
     return render_template("admin.html", quotes=quotes)
