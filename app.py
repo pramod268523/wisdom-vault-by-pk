@@ -234,7 +234,7 @@ def api_toggle_favorite(quote_id):
         params
     )
     current_status = None
-    print("ROW FETCHED FOR FAVORITE STATUS:", row)
+    print("ROW FETCHED FOR FAVORITE STATUS:", row.fetchone())
     if row is not None:
         current_status = row.fetchone()
     if current_status is None:
@@ -270,8 +270,8 @@ def admin():
     cur.execute("SELECT current_database(), current_user, inet_server_addr();")
     print("DB IDENTITY:", cur.fetchone())
 
-    print("QUERY:", query)
-    print("PARAMS:", params)
+    # print("QUERY:", query)
+    # print("PARAMS:", params)
     print("CURSOR TYPE:", type(cur))
     print("---- DEBUG END ----")
 
