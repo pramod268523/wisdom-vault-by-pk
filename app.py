@@ -229,14 +229,15 @@ def api_toggle_favorite(quote_id):
     print("cur is closed?", cur.closed)
     cur.execute("SELECT * FROM public.quotes WHERE id = 1")
     print("HARDCODED FETCH:", cur.fetchone())
-    row = cur.execute(
+    cur.execute(
         f"SELECT is_favorite FROM public.quotes WHERE id={ph}",
         params
     )
     current_status = None
-    print("ROW FETCHED FOR FAVORITE STATUS:", row.fetchone())
+    print("ROW FETCHED FOR FAVORITE STATUS:", cur.fetchone())
+    row = cur.fetchone()
     if row is not None:
-        current_status = row.fetchone()
+        current_status = row
     if current_status is None:
         return jsonify({"error": "Quote not found"}), 404
 
@@ -279,11 +280,13 @@ def admin():
     # with get_db() as conn:
     quotes = []
     print("CURSOR CLOSED:", cur.closed)
-    rows = cur.execute("SELECT * FROM public.quotes")
-    print("EXECUTED ADMIN QUERY.")
-    print("ROWS:", rows.fetchall())
+    cur.execute("SELECT * FROM public.quotes ORDER BY id ASC")
+    # print("EXECUTED ADMIN QUERY.")
+    # print("ROWS:", rows.fetchall())
+    rows = cur.fetchall()
+    print("ROWS TYPE:", type(rows))
+    print("ROWS:", rows)
     if rows is not None:
-        rows = rows.fetchall()
         print("ROWS FETCHED:", len(rows))
         quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
     cur.close()
