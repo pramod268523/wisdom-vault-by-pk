@@ -238,6 +238,8 @@ def admin():
     cur = get_cursor(conn)
     cur.execute("SELECT current_database(), current_user, inet_server_addr();")
     print("🧠 ADMIN DB IDENTITY:", cur.fetchone())
+    cur.execute("SELECT COUNT(*) FROM public.quotes")
+    print("ADMIN COUNT:", cur.fetchone())
 
     # with get_db() as conn:
     quotes = []
