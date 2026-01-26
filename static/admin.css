@@ -69,3 +69,36 @@ button:hover {
     display: grid;
     gap: 8px;
 }
+.rich-editor {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+  background: #f9f9f9;
+}
+
+.toolbar button {
+  border: none;
+  background: #fff;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.toolbar button:hover {
+  background: #eaeaea;
+}
+
+.editor {
+  min-height: 120px;
+  padding: 12px;
+  font-size: 15px;
+  outline: none;
+}
+

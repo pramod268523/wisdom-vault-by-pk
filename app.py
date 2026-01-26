@@ -113,22 +113,7 @@ def api_get_quotes():
     ph = placeholder()
     conn = get_db()
     cur = get_cursor(conn)
-    print("---- DEBUG START ----")
-    print("API:", request.path)
-    print("AUTOCOMMIT:", conn.autocommit)
-    print("ISOLATION:", conn.isolation_level)
-
-    cur.execute("SHOW search_path;")
-    print("SEARCH_PATH:", cur.fetchone())
-
-    cur.execute("SELECT current_database(), current_user, inet_server_addr();")
-    print("DB IDENTITY:", cur.fetchone())
-
-    print("QUERY:", query)
-    print("PARAMS:", params)
-    print("CURSOR TYPE:", type(cur))
-    print("---- DEBUG END ----")
-
+   
     ph = placeholder()
 
     query = "SELECT * FROM public.quotes WHERE 1=1"
@@ -144,9 +129,6 @@ def api_get_quotes():
     query += f" ORDER BY is_favorite DESC, id ASC LIMIT {ph} OFFSET {ph}"
     params.extend([QUOTES_PER_PAGE, offset])
     # query += " ORDER BY id DESC"
-
-    print("FINAL QUERY:", query)
-    print("PARAMS:", params)
 
     cur.execute(query, params)
     rows = cur.fetchall()
@@ -260,31 +242,12 @@ def admin():
     conn = get_db()
     conn.autocommit = True
     cur = get_cursor(conn)
-    print("---- DEBUG START ----")
-    print("API:", request.path)
-    print("AUTOCOMMIT:", conn.autocommit)
-    print("ISOLATION:", conn.isolation_level)
-
-    cur.execute("SHOW search_path;")
-    print("SEARCH_PATH:", cur.fetchone())
-
-    cur.execute("SELECT current_database(), current_user, inet_server_addr();")
-    print("DB IDENTITY:", cur.fetchone())
-
-    # print("QUERY:", query)
-    # print("PARAMS:", params)
-    print("CURSOR TYPE:", type(cur))
-    print("---- DEBUG END ----")
-
 
     # with get_db() as conn:
     quotes = []
-    print("CURSOR CLOSED:", cur.closed)
+    # print("CURSOR CLOSED:", cur.closed)
     cur.execute("SELECT * FROM public.quotes ORDER BY id ASC")
-    # print("EXECUTED ADMIN QUERY.")
-    # print("ROWS:", rows.fetchall())
     rows = cur.fetchall()
-    print("ROWS TYPE:", type(rows))
     print("ROWS:", rows)
     if rows is not None:
         print("ROWS FETCHED:", len(rows))
@@ -292,7 +255,6 @@ def admin():
         # quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
     cur.close()
         # conn.close()
-
     return render_template("admin.html", quotes=quotes)
 
 @app.route("/wisdomvault/admin/create", methods=["GET", "POST"])

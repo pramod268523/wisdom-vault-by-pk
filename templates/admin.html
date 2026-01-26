@@ -39,8 +39,26 @@
     <!-- CREATE NEW QUOTE -->
     <div class="card">
         <h3>Add New Quote</h3>
-        <form action="/wisdomvault/admin/create" method="POST" class="form-grid">
-            <textarea name="text" placeholder="Quote text" required></textarea>
+        <form action="/wisdomvault/admin/create" method="POST" class="form-grid" onsubmit="syncQuoteText()">
+            <div class="rich-editor">
+            <div class="toolbar">
+            <button type="button" onclick="format('bold')"><b>B</b></button>
+            <button type="button" onclick="format('italic')"><i>I</i></button>
+            <button type="button" onclick="format('underline')"><u>U</u></button>
+            <button type="button" onclick="format('insertUnorderedList')">•</button>
+            <button type="button" onclick="format('insertOrderedList')">1.</button>
+            <button type="button" onclick="insertLink()">🔗</button>
+            </div>
+
+            <div
+            id="quoteEditor"
+            contenteditable="true"
+            class="editor"
+            placeholder="Enter quote..."
+            ></div>
+            </div>
+
+            <textarea id="quoteText" name="text" placeholder="Quote text"></textarea>
             <!-- <input name="author" placeholder="Author" required> -->
             <input type="text" name="author" placeholder="Author name">
             <select name="language">
@@ -88,5 +106,23 @@
     </div>
     <a href="/wisdomvault">← Back to Website</a>
 </div>
+<script>
+function syncQuoteText() {
+  document.getElementById("quoteText").value =
+    document.getElementById("quoteEditor").innerHTML;
+}
+
+function format(cmd) {
+  document.execCommand(cmd, false, null);
+}
+
+function insertLink() {
+  const url = prompt("Enter URL");
+  if (url) {
+    document.execCommand("createLink", false, url);
+  }
+}
+</script>
+
 </body>
 </html>
