@@ -168,7 +168,8 @@ async function loadQuotes(reset = false) {
 
 function toggleFavorite(id, btn) {
     btn.classList.add("pop");
-
+    console.log(`Toggling favorite for quote ID: ${id}`);
+    
     fetch(`/wisdomvault/api/favorite/${id}`, { method: "POST" })
         .then(res => res.json())
         .then(data => {

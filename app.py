@@ -199,12 +199,16 @@ def api_get_quotes():
 
 @app.route("/wisdomvault/api/favorite/<int:quote_id>", methods=["POST"])
 def api_toggle_favorite(quote_id):
+    print("TOGGLING FAVORITE FOR QUOTE ID:", quote_id)
     conn = get_db()
     cur = get_cursor(conn)
+    cur.execute("SELECT current_database(), current_user, inet_server_addr();")
+    print("🧠 ADMIN DB IDENTITY:", cur.fetchone())
+
 # with get_db() as conn:
     ph = placeholder()
     row = cur.execute(
-        f"SELECT is_favorite FROM quotes WHERE id={ph}",
+        f"SELECT is_favorite FROM public.quotes WHERE id={ph}",
         (quote_id,)
     )
     current_status = None
@@ -232,6 +236,9 @@ def api_toggle_favorite(quote_id):
 def admin():
     conn = get_db()
     cur = get_cursor(conn)
+    cur.execute("SELECT current_database(), current_user, inet_server_addr();")
+    print("🧠 ADMIN DB IDENTITY:", cur.fetchone())
+
     # with get_db() as conn:
     quotes = []
     rows = cur.execute("SELECT * FROM public.quotes ORDER BY id DESC", ())
