@@ -234,12 +234,12 @@ def api_toggle_favorite(quote_id):
         params
     )
     current_status = None
-    print("ROW FETCHED FOR FAVORITE STATUS:", cur.fetchone())
-    row = cur.fetchone()
-    if row is not None:
-        current_status = row
-    if current_status is None:
-        return jsonify({"error": "Quote not found"}), 404
+    # print("ROW FETCHED FOR FAVORITE STATUS:", cur.fetchone())
+    current_status = cur.fetchone()
+    # if row is not None:
+    #     current_status = row
+    # if current_status is None:
+    #     return jsonify({"error": "Quote not found"}), 404
 
     print("CURRENT STATUS:", current_status)
     new_status = 0 if current_status[0] else 1
@@ -288,7 +288,8 @@ def admin():
     print("ROWS:", rows)
     if rows is not None:
         print("ROWS FETCHED:", len(rows))
-        quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
+        quotes = rows
+        # quotes = [{"id": r[0], "text": r[1], "author": r[2], "language": r[3], "is_favorite": r[4]} for r in rows]
     cur.close()
         # conn.close()
 
